@@ -13,6 +13,7 @@ information through the MapQuest REST API, displays
 results through a colored command-line interface,
 and automatically sends trip summaries to Webex.
 
+
 ## Team Members
 
 - Neri - MapQuest API and Backend Development
@@ -33,3 +34,7 @@ and automatically sends trip summaries to Webex.
 ## Project Status
 
 Under development.
+
+## Continuous Integration
+
+The project uses Jenkins to automate dependency installation and Python unit testing.
