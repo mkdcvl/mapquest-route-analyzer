@@ -108,8 +108,11 @@ def get_route(origin, destination, unit):
             "directions": directions
         }
 
+    
     except requests.exceptions.Timeout as error:
-        raise RuntimeError("MapQuest API request timed out.") from error
+        raise RuntimeError(
+            "MapQuest API request timed out."
+        ) from error
 
     except requests.exceptions.HTTPError as error:
         raise RuntimeError(
@@ -121,13 +124,15 @@ def get_route(origin, destination, unit):
             "Unable to connect to MapQuest. Check your internet connection."
         ) from error
 
+    # Handle invalid JSON BEFORE the general RequestException
+    except requests.exceptions.JSONDecodeError as error:
+        raise RuntimeError(
+            "MapQuest returned an invalid JSON response."
+        ) from error
+
+    # Catch other request-related errors last
     except requests.exceptions.RequestException as error:
         raise RuntimeError(
             f"MapQuest request failed: {error}"
         ) from error
 
-    except ValueError as error:
-        # Handles invalid JSON responses.
-        if isinstance(error, requests.exceptions.JSONDecodeError):
-            raise RuntimeError("MapQuest returned an invalid JSON response.") from error
-        raise
