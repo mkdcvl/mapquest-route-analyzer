@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     stages {
+
         stage('Environment Check') {
             steps {
                 bat 'git --version'
@@ -9,9 +10,27 @@ pipeline {
             }
         }
 
+        stage('Create Virtual Environment') {
+            steps {
+                bat 'python -m venv .venv'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                bat '.venv\\Scripts\\python.exe -m pip install -r requirements.txt'
+            }
+        }
+
+        stage('Run Unit Tests') {
+            steps {
+                bat '.venv\\Scripts\\python.exe -m unittest discover -s tests -v'
+            }
+        }
+
         stage('Build Verification') {
             steps {
-                echo 'Repository successfully connected!'
+                echo 'Build verification completed!'
             }
         }
     }
@@ -20,6 +39,7 @@ pipeline {
         success {
             echo 'Pipeline completed successfully!'
         }
+
         failure {
             echo 'Pipeline failed!'
         }
