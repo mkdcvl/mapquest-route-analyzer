@@ -29,7 +29,7 @@ def get_route(origin, destination, unit):
         RuntimeError: If route retrieval fails.
     """
 
-    # 1. Validate user inputs
+    #Validate user inputs
     if not isinstance(origin, str) or not origin.strip():
         raise ValueError("Starting location cannot be empty.")
 
@@ -39,11 +39,11 @@ def get_route(origin, destination, unit):
     if unit not in ("k", "m"):
         raise ValueError("Unit must be 'k' for kilometers or 'm' for miles.")
 
-    # 2. Check API credentials
+    #Check API credentials
     if not MAPQUEST_API_KEY:
         raise RuntimeError("MapQuest API key is missing. Check your .env file.")
 
-    # 3. Prepare GET request parameters
+    #Prepare GET request parameters
     params = {
         "key": MAPQUEST_API_KEY,
         "from": origin.strip(),
@@ -52,7 +52,7 @@ def get_route(origin, destination, unit):
     }
 
     try:
-        # 4. Send GET request to MapQuest
+        #Send GET request to MapQuest
         response = requests.get(
             BASE_URL,
             params=params,
@@ -61,10 +61,10 @@ def get_route(origin, destination, unit):
 
         response.raise_for_status()
 
-        # 5. Parse JSON response
+        #Parse JSON response
         data = response.json()
 
-        # Check MapQuest API response status
+        #Check MapQuest API response status
         info = data.get("info", {})
 
         if info.get("statuscode") != 0:
@@ -77,7 +77,7 @@ def get_route(origin, destination, unit):
         if not route_data:
             raise RuntimeError("No route information was returned.")
 
-        # 6. Extract turn-by-turn directions
+        #Extract turn-by-turn directions
         directions = []
 
         for leg in route_data.get("legs", []):
@@ -87,7 +87,7 @@ def get_route(origin, destination, unit):
                     "distance": float(maneuver.get("distance", 0))
                 })
 
-        # 7. Extract route information
+        #Extract route information
         distance = float(route_data.get("distance", 0))
 
         travel_time = route_data.get("formattedTime")
@@ -98,7 +98,7 @@ def get_route(origin, destination, unit):
             minutes, seconds = divmod(remainder, 60)
             travel_time = f"{hours:02}:{minutes:02}:{seconds:02}"
 
-        # 8. Return the standard route dictionary
+        #Return the standard route dictionary
         return {
             "origin": origin.strip(),
             "destination": destination.strip(),
